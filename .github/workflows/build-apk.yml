@@ -32,15 +32,39 @@ jobs:
             echo "PROJ_DIR=." >> $GITHUB_ENV
           fi
 
+      - name: Copy google-services.json
+        run: |
+          if [ -f "google-services.json" ]; then
+            if [ -d "${{ env.PROJ_DIR }}/app" ]; then
+              cp google-services.json "${{ env.PROJ_DIR }}/app/google-services.json"
+              echo "Copied to ${{ env.PROJ_DIR }}/app/"
+            fi
+            if [ -d "${{ env.PROJ_DIR }}/android/app" ]; then
+              cp google-services.json "${{ env.PROJ_DIR }}/android/app/google-services.json"
+              echo "Copied to ${{ env.PROJ_DIR }}/android/app/"
+            fi
+          else
+            echo "ERROR: google-services.json tidak ditemukan di root repo!"
+            exit 1
+          fi
+
       - name: Build Debug APK
         working-directory: ${{ env.PROJ_DIR }}
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
+      - name: Print Debug SHA-1 (for Google Sign-In)
+        run: |
+          if [ -f "$HOME/.android/debug.keystore" ]; then
+            keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1|SHA256"
+          fi
+
       - name: Upload LUMENIX Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: LUMENIX-Debug-APK
-          path: ${{ env.PROJ_DIR }}/android/app/build/outputs/apk/debug/*.apk
+          path: |
+            ${{ env.PROJ_DIR }}/app/build/outputs/apk/debug/*.apk
+            ${{ env.PROJ_DIR }}/android/app/build/outputs/apk/debug/*.apk
           retention-days: 30
