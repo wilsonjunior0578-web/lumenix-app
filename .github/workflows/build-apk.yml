@@ -1,4 +1,4 @@
-name: Build LUMENIX Debug APK
+name: Build LUMENIX (Auralis Base) APK
 
 on:
   push:
@@ -18,34 +18,29 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Gradle 8.10.2
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.10.2
 
-      - name: Prepare Android project
+      - name: Prepare Android source
         run: |
-          if [ -f "LUMENIX_Android_Native.zip" ]; then
+          if [ -f "LUMENIX_From_Auralis.zip" ]; then
             rm -rf build_src
             mkdir -p build_src
-            unzip -q -o LUMENIX_Android_Native.zip -d build_src
-            if [ -f "build_src/settings.gradle.kts" ]; then
-              echo "PROJ_DIR=build_src" >> $GITHUB_ENV
-            else
-              SUBDIR=$(find build_src -maxdepth 2 -name "settings.gradle.kts" -exec dirname {} \; | head -n 1)
-              echo "PROJ_DIR=$SUBDIR" >> $GITHUB_ENV
-            fi
+            unzip -q -o LUMENIX_From_Auralis.zip -d build_src
+            echo "PROJ_DIR=build_src" >> $GITHUB_ENV
           else
             echo "PROJ_DIR=." >> $GITHUB_ENV
           fi
 
       - name: Build Debug APK
         working-directory: ${{ env.PROJ_DIR }}
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload LUMENIX Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: LUMENIX-Debug-APK
-          path: ${{ env.PROJ_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJ_DIR }}/android/app/build/outputs/apk/debug/*.apk
           retention-days: 30
