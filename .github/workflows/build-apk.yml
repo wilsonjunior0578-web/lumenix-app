@@ -1,4 +1,4 @@
-name: Build LUMENIX (Auralis Base) APK
+name: Build LUMENIX Release APK
 
 on:
   push:
@@ -32,39 +32,42 @@ jobs:
             echo "PROJ_DIR=." >> $GITHUB_ENV
           fi
 
-      - name: Copy google-services.json
+      - name: Configure Firebase & Web Client ID
         run: |
-          if [ -f "google-services.json" ]; then
-            if [ -d "${{ env.PROJ_DIR }}/app" ]; then
-              cp google-services.json "${{ env.PROJ_DIR }}/app/google-services.json"
-              echo "Copied to ${{ env.PROJ_DIR }}/app/"
-            fi
-            if [ -d "${{ env.PROJ_DIR }}/android/app" ]; then
-              cp google-services.json "${{ env.PROJ_DIR }}/android/app/google-services.json"
-              echo "Copied to ${{ env.PROJ_DIR }}/android/app/"
-            fi
-          else
+          if [ ! -f "google-services.json" ]; then
             echo "ERROR: google-services.json tidak ditemukan di root repo!"
             exit 1
           fi
+          cp google-services.json "${{ env.PROJ_DIR }}/android/app/google-services.json"
+          WEB_CLIENT_ID=$(python3 -c '
+          import json
+          data = json.load(open("google-services.json"))
+          for c in data.get("client", []):
+              for o in c.get("oauth_client", []):
+                  if o.get("client_type") == 3:
+                      print(o.get("client_id", ""))
+                      raise SystemExit
+          ')
+          echo "GOOGLE_WEB_CLIENT_ID=$WEB_CLIENT_ID" >> $GITHUB_ENV
+          echo "Detected Web Client ID: $WEB_CLIENT_ID"
 
-      - name: Build Debug APK
+      - name: Build Release APK (Smooth & Optimized)
         working-directory: ${{ env.PROJ_DIR }}
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ env.GOOGLE_WEB_CLIENT_ID }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace
 
-      - name: Print Debug SHA-1 (for Google Sign-In)
+      - name: Print Signing SHA-1 (for Google Sign-In)
         run: |
           if [ -f "$HOME/.android/debug.keystore" ]; then
             keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1|SHA256"
           fi
 
-      - name: Upload LUMENIX Debug APK
+      - name: Upload LUMENIX Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: LUMENIX-Debug-APK
-          path: |
-            ${{ env.PROJ_DIR }}/app/build/outputs/apk/debug/*.apk
-            ${{ env.PROJ_DIR }}/android/app/build/outputs/apk/debug/*.apk
+          name: LUMENIX-Release-APK
+          path: ${{ env.PROJ_DIR }}/android/app/build/outputs/apk/release/*.apk
           retention-days: 30
