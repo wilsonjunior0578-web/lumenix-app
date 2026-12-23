@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "581397568012",
+    "project_id": "lumenix-61663",
+    "storage_bucket": "lumenix-61663.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:581397568012:android:cecb1b57471a7cc0922c29",
+        "android_client_info": {
+          "package_name": "com.auralis.music"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "581397568012-svm3altdfi4dga7rb1n2pmladc4rs24k.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDrOgYchITRPVyAFolKDfB3DltAVgL3TaY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "581397568012-svm3altdfi4dga7rb1n2pmladc4rs24k.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
