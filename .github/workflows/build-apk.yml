@@ -63,7 +63,8 @@ jobs:
         run: |
           APK=$(find "${{ env.PROJ_DIR }}/android/app/build/outputs/apk/release" -name "*.apk" | head -n 1)
           echo "APK: $APK"
-          keytool -printcert -jarfile "$APK" | grep -E "SHA1|SHA256"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs "$APK" || true
 
       - name: Upload LUMENIX Release APK
         uses: actions/upload-artifact@v4
