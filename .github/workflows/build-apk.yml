@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,6 +33,18 @@ jobs:
             echo "PROJ_DIR=build_src" >> $GITHUB_ENV
           else
             echo "PROJ_DIR=." >> $GITHUB_ENV
+          fi
+
+      - name: Restore consistent keystore (if set)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.LUMENIX_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            mkdir -p "$HOME/.android/auralis"
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/auralis/debug.keystore"
+            echo "Restored saved keystore."
+          else
+            echo "LUMENIX_KEYSTORE_BASE64 belum diset, pakai debug keystore bawaan runner."
           fi
 
       - name: Configure Firebase & Web Client ID
@@ -66,9 +81,32 @@ jobs:
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
           "$APKSIGNER" verify --print-certs "$APK" || true
 
+      - name: Detect Version & Rename APK
+        id: ver
+        run: |
+          VER=$(python3 -c '
+          import re, pathlib, os
+          p = pathlib.Path(os.environ["PROJ_DIR"]) / "android/app/build.gradle.kts"
+          m = re.search(r"versionName\s*=\s*\"([^\"]+)\"", p.read_text(encoding="utf-8"))
+          print(m.group(1) if m else "1.0.0")
+          ')
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          SRC_APK=$(find "${{ env.PROJ_DIR }}/android/app/build/outputs/apk/release" -name "*.apk" | head -n 1)
+          cp "$SRC_APK" "LUMENIX-v${VER}.apk"
+          echo "Prepared release file: LUMENIX-v${VER}.apk"
+
       - name: Upload LUMENIX Release APK
         uses: actions/upload-artifact@v4
         with:
           name: LUMENIX-Release-APK
-          path: ${{ env.PROJ_DIR }}/android/app/build/outputs/apk/release/*.apk
+          path: LUMENIX-v${{ steps.ver.outputs.version }}.apk
           retention-days: 30
+
+      - name: Publish GitHub Release (Auto-Update)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: LUMENIX v${{ steps.ver.outputs.version }}
+          files: LUMENIX-v${{ steps.ver.outputs.version }}.apk
+          generate_release_notes: true
+          make_latest: true
