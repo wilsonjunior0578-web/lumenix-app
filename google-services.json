@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "581397568012-6vv251sd1veog5l65c7rj4qusbbsn0i6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.auralis.music",
+            "certificate_hash": "894fe32e3b89f6ae6eae10149ba9231058a06271"
+          }
+        },
+        {
+          "client_id": "581397568012-ug5kkmp4sig0qsva73kgvfad39itjia4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.auralis.music",
+            "certificate_hash": "3f3c8a4988efb91ff76f002c6a1a546ed866ba08"
+          }
+        },
+        {
           "client_id": "581397568012-svm3altdfi4dga7rb1n2pmladc4rs24k.apps.googleusercontent.com",
           "client_type": 3
         }
