@@ -109,4 +109,4 @@ jobs:
           name: LUMENIX v${{ steps.ver.outputs.version }}
           files: LUMENIX-v${{ steps.ver.outputs.version }}.apk
           generate_release_notes: true
-          make_latest: true
+          prerelease: true
